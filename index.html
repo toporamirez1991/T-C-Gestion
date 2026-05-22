@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T&C Cars — Sistema de Gestión</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --negro:#0a0a0a; --gris-oscuro:#141414; --gris-medio:#1e1e1e;
+  --gris-borde:#2a2a2a; --acento:#e8b84b; --acento-hover:#f5c855;
+  --blanco:#f0ede6; --blanco-suave:#c8c4bc; --rojo:#d64545; --verde:#3d9e6b;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--negro);color:var(--blanco);font-family:'Barlow',sans-serif;min-height:100vh;}
+
+header{background:var(--gris-oscuro);border-bottom:2px solid var(--acento);padding:12px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;}
+.logo-txt{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px;letter-spacing:2px;color:var(--acento);}
+.logo-txt span{background:#fff;color:#111;padding:1px 8px;font-size:17px;border-radius:2px;}
+.logo-sub{font-size:10px;font-weight:300;color:var(--blanco-suave);letter-spacing:3px;text-transform:uppercase;}
+
+.tabs-bar{background:var(--gris-oscuro);border-bottom:1px solid var(--gris-borde);display:flex;padding:0 28px;gap:2px;}
+.tab-btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:13px 20px;background:none;border:none;color:var(--blanco-suave);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;transition:all .2s;display:flex;align-items:center;gap:7px;}
+.tab-btn:hover{color:var(--blanco);}
+.tab-btn.activo{color:var(--acento);border-bottom-color:var(--acento);}
+.tab-badge{background:var(--acento);color:var(--negro);font-size:10px;font-weight:900;padding:2px 7px;border-radius:20px;}
+
+.pagina{display:none;}
+.pagina.activa{display:block;}
+
+main{max-width:980px;margin:0 auto;padding:28px 18px 80px;}
+
+.seccion{background:var(--gris-oscuro);border:1px solid var(--gris-borde);border-radius:4px;padding:24px;margin-bottom:20px;}
+h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;letter-spacing:2px;text-transform:uppercase;color:var(--acento);margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+h2::after{content:'';flex:1;height:1px;background:var(--gris-borde);}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;}
+.gfull{grid-column:1/-1;}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr;}.gfull{grid-column:auto;}}
+
+.campo{display:flex;flex-direction:column;gap:5px;}
+.campo label{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--blanco-suave);}
+.campo label .req{color:var(--acento);}
+input,select,textarea{background:var(--gris-medio);border:1px solid var(--gris-borde);border-radius:3px;color:var(--blanco);font-family:'Barlow',sans-serif;font-size:14px;padding:10px 12px;width:100%;transition:border-color .2s;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 3px rgba(232,184,75,.1);}
+input::placeholder,textarea::placeholder{color:#444;}
+select option{background:var(--gris-medio);}
+textarea{resize:vertical;min-height:80px;}
+.prefijo{position:relative;}
+.prefijo i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--acento);font-style:normal;font-weight:600;}
+.prefijo input{padding-left:24px;}
+
+/* TRABAJOS */
+#lista-trabajos{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.trab-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--gris-medio);border:1px solid var(--gris-borde);border-radius:3px;padding:8px 11px;}
+.trab-row span{font-size:13px;}
+.trab-row .tc{font-size:13px;color:var(--acento);font-weight:600;white-space:nowrap;}
+.btn-del-trab{background:none;border:none;color:var(--rojo);cursor:pointer;font-size:16px;padding:0 2px;}
+.add-trab{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:end;}
+
+/* RESUMEN */
+.resumen{background:var(--gris-medio);border:1px solid var(--acento);border-radius:4px;padding:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+@media(max-width:560px){.resumen{grid-template-columns:1fr 1fr;}}
+.res-item label{font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--blanco-suave);}
+.res-val{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;margin-top:3px;}
+.res-val.am{color:var(--acento);}
+.res-val.gr{color:var(--verde);}
+
+/* BOTONES */
+.acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+.btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:11px 20px;border:none;border-radius:3px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn-am{background:var(--acento);color:var(--negro);}
+.btn-am:hover{background:var(--acento-hover);}
+.btn-wa{background:#25d366;color:#fff;}
+.btn-wa:hover{background:#20bc5a;}
+.btn-borde{background:transparent;color:var(--blanco);border:1px solid var(--gris-borde);}
+.btn-borde:hover{border-color:var(--blanco-suave);}
+.btn-rojo{background:transparent;color:var(--rojo);border:1px solid var(--rojo);}
+.btn-rojo:hover{background:var(--rojo);color:#fff;}
+.btn-am-borde{background:transparent;color:var(--acento);border:1px solid var(--acento);}
+.btn-am-borde:hover{background:var(--acento);color:var(--negro);}
+.btn-sm{padding:7px 13px;font-size:11px;letter-spacing:1px;}
+
+/* RECIBO PREVIEW */
+#recibo-preview{display:none;background:var(--gris-oscuro);border:1px solid var(--gris-borde);border-radius:4px;padding:24px;margin-top:20px;}
+#recibo-preview.visible{display:block;}
+
+/* REGISTROS TABLA */
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.toolbar input,.toolbar select{font-size:13px;padding:8px 11px;}
+.toolbar input{flex:1;max-width:260px;}
+.toolbar select{max-width:160px;}
+.empty{text-align:center;padding:50px 20px;color:#444;}
+.empty .ico{font-size:40px;margin-bottom:10px;}
+.tabla-wrap{overflow-x:auto;}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+table.tbl thead tr{border-bottom:2px solid var(--acento);}
+table.tbl th{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blanco-suave);padding:9px 11px;text-align:left;}
+table.tbl td{padding:11px 11px;border-bottom:1px solid var(--gris-borde);vertical-align:middle;}
+table.tbl tbody tr:hover{background:var(--gris-medio);}
+.nro-badge{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:var(--acento);}
+.estado-v{display:inline-block;background:var(--rojo);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:2px;letter-spacing:1px;}
+.estado-d{display:inline-block;background:var(--verde);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:2px;letter-spacing:1px;}
+.acc-row{display:flex;gap:5px;flex-wrap:wrap;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.visible{display:flex;}
+.modal{background:var(--gris-oscuro);border:1px solid var(--gris-borde);border-radius:5px;width:100%;max-width:800px;max-height:90vh;overflow-y:auto;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--gris-borde);position:sticky;top:0;background:var(--gris-oscuro);}
+.modal-head h3{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;letter-spacing:2px;text-transform:uppercase;color:var(--acento);}
+.btn-x{background:none;border:none;color:var(--blanco-suave);font-size:22px;cursor:pointer;line-height:1;}
+.modal-body{padding:20px 24px;}
+.modal-foot{padding:14px 24px;border-top:1px solid var(--gris-borde);display:flex;gap:9px;flex-wrap:wrap;}
+
+/* RECIBO DOC */
+.doc-recibo{background:#fff;color:#111;padding:32px 42px;font-family:'Barlow',sans-serif;font-size:12.5px;line-height:1.6;}
+.doc-recibo .rh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #111;padding-bottom:14px;margin-bottom:20px;}
+.doc-recibo .rh .logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:26px;display:flex;align-items:center;gap:8px;}
+.doc-recibo .rh .logo span{background:#111;color:#fff;font-size:16px;padding:2px 9px;border-radius:2px;}
+.doc-recibo .rh .sub{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#888;margin-top:4px;}
+.doc-recibo .rnro{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:#111;text-align:right;}
+.doc-recibo .sec{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#aaa;border-bottom:1px solid #e0e0e0;padding-bottom:4px;margin:16px 0 8px;}
+.doc-recibo table{width:100%;border-collapse:collapse;}
+.doc-recibo table td{padding:4px 0;font-size:12px;}
+.doc-recibo table td:first-child{color:#666;width:42%;}
+.doc-recibo table td:last-child{font-weight:600;}
+.doc-recibo ul.tl{margin:0;padding:0;list-style:none;}
+.doc-recibo ul.tl li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #eee;font-size:12px;}
+.cbox{background:#f9f5e8;border:1px solid #e8c84b;border-radius:3px;padding:12px 15px;margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;}
+.cbox .cl{font-size:9px;color:#888;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.cbox .cv{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:900;}
+.firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:44px;}
+.firma{border-top:1px solid #111;padding-top:6px;font-size:10px;color:#666;text-align:center;}
+.pie{margin-top:24px;border-top:1px solid #e0e0e0;padding-top:10px;font-size:10px;color:#aaa;text-align:center;}
+.orig{display:inline-block;background:#111;color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:2px;letter-spacing:1px;}
+
+/* DOCUMENTO LEGAL */
+.doc-legal{background:#fff;color:#111;padding:36px 44px;font-family:'Times New Roman',Times,serif;font-size:13px;line-height:1.95;}
+.doc-legal h1{font-size:16px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:3px;margin-bottom:24px;text-decoration:underline;}
+.doc-legal p{margin-bottom:12px;text-align:justify;}
+.fl{display:inline-block;border-bottom:1.5px solid #111;font-weight:700;padding:0 3px;min-width:100px;text-align:center;}
+.fl.sm{min-width:55px;} .fl.md{min-width:150px;} .fl.lg{min-width:210px;}
+.doc-legal .firmas-leg{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:50px;}
+.doc-legal .firma-leg{border-top:1px solid #111;padding-top:6px;font-size:11px;text-align:center;color:#555;}
+
+/* MODAL EDICION */
+.modal2-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;}
+.modal2-overlay.visible{display:flex;}
+.modal2{background:var(--gris-oscuro);border:1px solid var(--acento);border-radius:5px;width:100%;max-width:820px;margin:auto;}
+.modal2-head{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--gris-borde);position:sticky;top:0;background:var(--gris-oscuro);z-index:1;}
+.modal2-head h3{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;letter-spacing:2px;text-transform:uppercase;color:var(--acento);}
+.modal2-body{padding:20px 24px;}
+.modal2-foot{padding:14px 24px;border-top:1px solid var(--gris-borde);display:flex;gap:9px;flex-wrap:wrap;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--acento);color:var(--negro);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:1px;padding:11px 18px;border-radius:3px;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:999;}
+#toast.on{opacity:1;transform:translateY(0);}
+
+@media print{
+  body *{visibility:hidden!important;}
+  #parea,#parea *{visibility:visible!important;}
+  #parea{position:fixed!important;left:0;top:0;width:100%;background:#fff;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo-txt">T&amp;C <span>CARS</span></div>
+    <div class="logo-sub">Sistema de Gestión de Vehículos</div>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <button class="tab-btn activo" onclick="tab('nueva')">🚗 Nueva Recepción</button>
+  <button class="tab-btn" onclick="tab('registros')">📋 Registros &amp; Stock <span class="tab-badge" id="badge">0</span></button>
+</div>
+
+<!-- ===== NUEVA RECEPCIÓN ===== -->
+<div class="pagina activa" id="pag-nueva">
+<main>
+
+  <div class="seccion">
+    <h2>👤 Datos del Titular</h2>
+    <div class="g2">
+      <div class="campo"><label>Nombre completo <span class="req">*</span></label><input id="nombre" placeholder="Ej: Juan García" type="text"></div>
+      <div class="campo"><label>DNI / CUIT</label><input id="dni" placeholder="Ej: 28.456.789" type="text"></div>
+      <div class="campo"><label>Teléfono / WhatsApp <span class="req">*</span></label><input id="telefono" placeholder="Ej: 5491165432100" type="tel"></div>
+      <div class="campo"><label>Email</label><input id="email" placeholder="correo@ejemplo.com" type="email"></div>
+      <div class="campo gfull"><label>Dirección</label><input id="direccion" placeholder="Calle, número, ciudad" type="text"></div>
+    </div>
+  </div>
+
+  <div class="seccion">
+    <h2>🚘 Datos del Vehículo</h2>
+    <div class="g3">
+      <div class="campo"><label>Marca <span class="req">*</span></label><input id="marca" placeholder="Ej: Toyota" type="text"></div>
+      <div class="campo"><label>Modelo <span class="req">*</span></label><input id="modelo" placeholder="Ej: Corolla" type="text"></div>
+      <div class="campo"><label>Versión</label><input id="version" placeholder="Ej: XEI 2.0 AT" type="text"></div>
+      <div class="campo"><label>Año <span class="req">*</span></label><input id="anio" placeholder="2020" type="number" min="1950" max="2030"></div>
+      <div class="campo"><label>Color</label><input id="color" placeholder="Ej: Blanco perla" type="text"></div>
+      <div class="campo"><label>Combustible</label>
+        <select id="combustible">
+          <option value="">Seleccionar…</option>
+          <option>Nafta</option><option>Diesel</option><option>GNC</option>
+          <option>Híbrido</option><option>Eléctrico</option><option>Nafta + GNC</option>
+        </select>
+      </div>
+      <div class="campo"><label>Transmisión</label>
+        <select id="transmision">
+          <option value="">Seleccionar…</option>
+          <option>Manual</option><option>Automática</option><option>CVT</option>
+        </select>
+      </div>
+      <div class="campo"><label>Kilometraje</label><input id="km" placeholder="Ej: 85000" type="number"></div>
+      <div class="campo"><label>Patente / Dominio</label><input id="patente" placeholder="Ej: AB 123 CD" type="text" style="text-transform:uppercase"></div>
+      <div class="campo"><label>N° de Motor</label><input id="nro-motor" placeholder="Ej: 1NZ-FE123456" type="text" style="text-transform:uppercase"></div>
+      <div class="campo"><label>N° de Chasis / VIN</label><input id="nro-chasis" placeholder="Ej: 9BWZZZ377VT004251" type="text" style="text-transform:uppercase"></div>
+      <div class="campo gfull"><label>Observaciones</label><textarea id="observaciones" placeholder="Estado general, accesorios, detalles…"></textarea></div>
+    </div>
+  </div>
+
+  <div class="seccion">
+    <h2>🔧 Trabajos a Realizar</h2>
+    <div id="lista-trabajos"></div>
+    <div class="add-trab">
+      <div class="campo"><label>Descripción</label><input id="nt-desc" placeholder="Ej: Cambio de pastillas" type="text"></div>
+      <div class="campo"><label>Costo ($)</label><div class="prefijo"><i>$</i><input id="nt-costo" placeholder="0" type="number"></div></div>
+      <button class="btn btn-am" onclick="addTrabajo()">+ Agregar</button>
+    </div>
+  </div>
+
+  <div class="seccion">
+    <h2>💰 Precio y Comisión</h2>
+    <div class="g2" style="margin-bottom:20px">
+      <div class="campo">
+        <label>Precio de venta acordado <span class="req">*</span></label>
+        <div class="prefijo"><i>$</i><input id="precio" placeholder="0" type="number" oninput="calcular()"></div>
+      </div>
+      <div class="campo">
+        <label>% Comisión de la agencia</label>
+        <input id="pct" value="4" type="number" min="0" max="100" oninput="calcular()">
+      </div>
+    </div>
+    <div class="resumen">
+      <div class="res-item"><label>Precio de venta</label><div class="res-val" id="r-precio">$0</div></div>
+      <div class="res-item"><label id="r-lbl-com">Comisión (4%)</label><div class="res-val am" id="r-comision">$0</div></div>
+      <div class="res-item"><label>Trabajos (gasto aparte)</label><div class="res-val" id="r-trabajos">$0</div></div>
+      <div class="res-item"><label>Neto titular</label><div class="res-val gr" id="r-neto">$0</div></div>
+    </div>
+  </div>
+
+  <div class="seccion">
+    <h2>📤 Acciones</h2>
+    <div class="acciones">
+      <button class="btn btn-wa" onclick="waCliente()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Enviar nota WA
+      </button>
+      <button class="btn btn-am" onclick="generarRecibo()">📄 Generar recibo</button>
+      <button class="btn btn-borde" onclick="imprimirRecibo()">🖨️ Imprimir</button>
+      <button class="btn btn-rojo" onclick="limpiar()">🗑️ Limpiar</button>
+    </div>
+  </div>
+
+  <div id="recibo-preview">
+    <h2>📋 Vista Previa del Recibo</h2>
+    <div class="doc-recibo" id="recibo-contenido"></div>
+  </div>
+
+</main>
+</div>
+
+<!-- ===== REGISTROS & STOCK ===== -->
+<div class="pagina" id="pag-registros">
+<main>
+
+  <div class="seccion">
+    <h2>📋 Registros &amp; Stock</h2>
+    <div class="toolbar">
+      <input id="buscador" placeholder="🔍 Buscar nombre, patente, auto…" type="text" oninput="renderTabla()">
+      <select id="f-estado" onchange="renderTabla()">
+        <option value="">Todos</option>
+        <option value="disponible">🟢 Disponibles</option>
+        <option value="vendido">🔴 Vendidos</option>
+      </select>
+      <select id="f-mes" onchange="renderTabla()">
+        <option value="">Todos los meses</option>
+        <option value="01">Enero</option><option value="02">Febrero</option>
+        <option value="03">Marzo</option><option value="04">Abril</option>
+        <option value="05">Mayo</option><option value="06">Junio</option>
+        <option value="07">Julio</option><option value="08">Agosto</option>
+        <option value="09">Septiembre</option><option value="10">Octubre</option>
+        <option value="11">Noviembre</option><option value="12">Diciembre</option>
+      </select>
+      <select id="f-anio" onchange="renderTabla()"><option value="">Todos los años</option></select>
+      <button class="btn btn-rojo btn-sm" onclick="borrarTodo()">🗑️ Borrar todo</button>
+    </div>
+    <div id="tabla-cont"></div>
+  </div>
+
+  <!-- FORMULARIO VENTA -->
+  <div class="seccion" id="sec-venta" style="display:none">
+    <h2>💰 Registrar Venta</h2>
+    <div id="auto-box" style="background:var(--gris-medio);border:1px solid var(--acento);border-radius:4px;padding:14px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900" id="v-auto-titulo">—</div>
+        <div style="font-size:12px;color:var(--blanco-suave);margin-top:2px" id="v-auto-detalle">—</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:9px;color:var(--blanco-suave);letter-spacing:2px;text-transform:uppercase">Precio de lista</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:var(--acento)" id="v-lista">$0</div>
+      </div>
+    </div>
+
+    <h2>👤 Datos del Comprador</h2>
+    <div class="g2" style="margin-bottom:18px">
+      <div class="campo"><label>Nombre y Apellido <span class="req">*</span></label><input id="v-nombre" placeholder="Ej: María López" type="text"></div>
+      <div class="campo"><label>DNI <span class="req">*</span></label><input id="v-dni" placeholder="Ej: 35.678.901" type="text"></div>
+      <div class="campo"><label>Domicilio <span class="req">*</span></label><input id="v-dom" placeholder="Calle y número" type="text"></div>
+      <div class="campo"><label>Localidad <span class="req">*</span></label><input id="v-loc" placeholder="Ej: Buenos Aires" type="text"></div>
+      <div class="campo"><label>Teléfono / WhatsApp</label><input id="v-tel" placeholder="Ej: 5491165432100" type="tel"></div>
+      <div class="campo"><label>Email</label><input id="v-email" placeholder="correo@ejemplo.com" type="email"></div>
+    </div>
+
+    <h2>💰 Datos de la Transacción</h2>
+    <div class="g2" style="margin-bottom:18px">
+      <div class="campo">
+        <label>Precio de venta acordado <span class="req">*</span></label>
+        <div class="prefijo"><i>$</i><input id="v-precio" placeholder="0" type="number" oninput="calcularVenta()"></div>
+      </div>
+      <div class="campo"><label>Días para inscribir dominio</label><input id="v-dias" value="30" type="number" min="1" max="365"></div>
+      <div class="campo">
+        <label>Hora de entrega</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <input id="v-hora" placeholder="Hora (0-23)" type="number" min="0" max="23">
+          <input id="v-min" placeholder="Min (0-59)" type="number" min="0" max="59">
+        </div>
+      </div>
+      <div class="campo"><label>Forma de pago</label>
+        <select id="v-pago" onchange="calcularVenta()">
+          <option>Efectivo</option><option>Transferencia bancaria</option>
+          <option>Cheque</option><option>Tarjeta de débito</option>
+          <option>Tarjeta de crédito</option><option>Mixto</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="resumen" style="margin-bottom:18px">
+      <div class="res-item"><label>Precio de venta</label><div class="res-val" id="vr-precio">$0</div></div>
+      <div class="res-item"><label>Comisión agencia</label><div class="res-val am" id="vr-comision">$0</div></div>
+      <div class="res-item"><label>Neto para el titular</label><div class="res-val gr" id="vr-neto">$0</div></div>
+      <div class="res-item"><label>Forma de pago</label><div class="res-val" id="vr-pago" style="font-size:13px">Efectivo</div></div>
+    </div>
+
+    <div class="campo" style="margin-bottom:18px">
+      <label>Observaciones</label>
+      <textarea id="v-obs" placeholder="Accesorios entregados, condiciones especiales…"></textarea>
+    </div>
+
+    <div class="acciones">
+      <button class="btn btn-am" onclick="generarDocs()">📄 Generar documentos</button>
+      <button class="btn btn-wa" onclick="waComprador()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WA Comprador
+      </button>
+      <button class="btn btn-am-borde" onclick="waVendedor()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WA Vendedor
+      </button>
+      <button class="btn btn-borde" onclick="imprimirDocs()">🖨️ Imprimir documentos</button>
+      <button class="btn btn-rojo" onclick="cancelarVenta()">✕ Cancelar</button>
+    </div>
+
+    <div id="docs-preview" style="display:none;margin-top:24px">
+      <h2 style="margin-bottom:12px">📄 Responsabilidad Civil</h2>
+      <div class="doc-legal" id="doc-civil"></div>
+      <h2 style="margin-bottom:12px;margin-top:20px">📄 Boleto de Compraventa</h2>
+      <div class="doc-legal" id="doc-boleto"></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- MODAL VER RECIBO -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📋 Comprobante</h3>
+      <button class="btn-x" onclick="cerrarModal()">×</button>
+    </div>
+    <div class="modal-body"><div class="doc-recibo" id="modal-cont"></div></div>
+    <div class="modal-foot">
+      <button class="btn btn-wa btn-sm" onclick="modalWA()">WA Titular</button>
+      <button class="btn btn-borde btn-sm" onclick="modalImprimir()">🖨️ Imprimir</button>
+      <button class="btn btn-rojo btn-sm" onclick="modalEliminar()">🗑️ Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div id="parea" style="display:none"></div>
+<div id="toast"></div>
+
+<!-- MODAL EDICION -->
+<div class="modal2-overlay" id="modal-edit" onclick="if(event.target===this)cerrarEdit()">
+  <div class="modal2">
+    <div class="modal2-head">
+      <h3>✏️ Editar Registro</h3>
+      <button class="btn-x" onclick="cerrarEdit()">×</button>
+    </div>
+    <div class="modal2-body">
+      <h2>👤 Datos del Titular</h2>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="campo"><label>Nombre completo</label><input id="e-nombre" type="text"></div>
+        <div class="campo"><label>DNI / CUIT</label><input id="e-dni" type="text"></div>
+        <div class="campo"><label>Teléfono / WhatsApp</label><input id="e-telefono" type="tel"></div>
+        <div class="campo"><label>Email</label><input id="e-email" type="email"></div>
+        <div class="campo gfull"><label>Dirección</label><input id="e-direccion" type="text"></div>
+      </div>
+      <h2>🚘 Datos del Vehículo</h2>
+      <div class="g3" style="margin-bottom:18px">
+        <div class="campo"><label>Marca</label><input id="e-marca" type="text"></div>
+        <div class="campo"><label>Modelo</label><input id="e-modelo" type="text"></div>
+        <div class="campo"><label>Versión</label><input id="e-version" type="text"></div>
+        <div class="campo"><label>Año</label><input id="e-anio" type="number"></div>
+        <div class="campo"><label>Color</label><input id="e-color" type="text"></div>
+        <div class="campo"><label>Combustible</label>
+          <select id="e-combustible">
+            <option value="">Seleccionar…</option>
+            <option>Nafta</option><option>Diesel</option><option>GNC</option>
+            <option>Híbrido</option><option>Eléctrico</option><option>Nafta + GNC</option>
+          </select>
+        </div>
+        <div class="campo"><label>Transmisión</label>
+          <select id="e-transmision">
+            <option value="">Seleccionar…</option>
+            <option>Manual</option><option>Automática</option><option>CVT</option>
+          </select>
+        </div>
+        <div class="campo"><label>Kilometraje</label><input id="e-km" type="number"></div>
+        <div class="campo"><label>Patente / Dominio</label><input id="e-patente" type="text" style="text-transform:uppercase"></div>
+        <div class="campo"><label>N° de Motor</label><input id="e-motor" type="text" style="text-transform:uppercase"></div>
+        <div class="campo"><label>N° de Chasis / VIN</label><input id="e-chasis" type="text" style="text-transform:uppercase"></div>
+        <div class="campo gfull"><label>Observaciones</label><textarea id="e-obs"></textarea></div>
+      </div>
+      <h2>💰 Precio y Comisión</h2>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="campo">
+          <label>Precio de venta</label>
+          <div class="prefijo"><i>$</i><input id="e-precio" type="number" oninput="calcularEdit()"></div>
+        </div>
+        <div class="campo">
+          <label>% Comisión</label>
+          <input id="e-pct" type="number" min="0" max="100" oninput="calcularEdit()">
+        </div>
+      </div>
+      <div class="resumen" id="resumen-edit">
+        <div class="res-item"><label>Precio de venta</label><div class="res-val" id="re-precio">$0</div></div>
+        <div class="res-item"><label id="re-lbl">Comisión (4%)</label><div class="res-val am" id="re-comision">$0</div></div>
+        <div class="res-item"><label>Trabajos (gasto aparte)</label><div class="res-val" id="re-trabajos">$0</div></div>
+        <div class="res-item"><label>Neto titular</label><div class="res-val gr" id="re-neto">$0</div></div>
+      </div>
+    </div>
+    <div class="modal2-foot">
+      <button class="btn btn-am" onclick="guardarEdicion()">💾 Guardar cambios</button>
+      <button class="btn btn-borde" onclick="cerrarEdit()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// FIREBASE
+// ============================================================
+const FB = 'https://tcc-cars-default-rtdb.firebaseio.com';
+const LS_R = 'tcc_reg_v3';
+const LS_V = 'tcc_ven_v3';
+
+let regs = [];
+let regActual = null;
+let autoSel = null;
+let trabajos = [];
+let fbOK = false;
+
+// Toast
+function toast(msg, ok=true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = ok ? '' : '#555';
+  t.style.color = ok ? '' : '#fff';
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 3000);
+}
+
+// LS helpers
+function lsR() { try { return JSON.parse(localStorage.getItem(LS_R)||'[]'); } catch(e){return[];} }
+function lsW() { try { localStorage.setItem(LS_R, JSON.stringify(regs)); } catch(e){} }
+
+// Firebase
+async function fbGet(p) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 7000);
+  try {
+    const r = await fetch(`${FB}/${p}.json`, {signal:c.signal});
+    clearTimeout(t);
+    return r.json();
+  } catch(e) { clearTimeout(t); throw e; }
+}
+async function fbPut(p, d) {
+  try {
+    await fetch(`${FB}/${p}.json`, {method:'PUT', body:JSON.stringify(d)});
+  } catch(e) {}
+}
+async function fbDel(p) {
+  try { await fetch(`${FB}/${p}.json`, {method:'DELETE'}); } catch(e) {}
+}
+
+async function cargar() {
+  toast('☁️ Cargando...', false);
+  try {
+    const data = await fbGet('registros');
+    if (data === null || (data && typeof data === 'object' && !data.error)) {
+      regs = data ? Object.values(data).sort((a,b) => b.ts - a.ts) : [];
+      lsW();
+      fbOK = true;
+    } else throw new Error('bad data');
+  } catch(e) {
+    regs = lsR();
+    fbOK = false;
+  }
+  badge();
+  poblarAnio();
+  toast(fbOK ? '✅ Conectado a Firebase' : '⚠️ Usando datos locales', fbOK);
+}
+
+async function fbGuardar(reg) {
+  lsW();
+  try {
+    await fbPut(`registros/${reg.id}`, reg);
+    fbOK = true;
+  } catch(e) { fbOK = false; }
+}
+
+async function fbEliminar(id) {
+  lsW();
+  await fbDel(`registros/${id}`);
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function tab(t) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activo'));
+  document.querySelectorAll('.pagina').forEach(p => p.classList.remove('activa'));
+  if (t === 'nueva') {
+    document.querySelectorAll('.tab-btn')[0].classList.add('activo');
+    document.getElementById('pag-nueva').classList.add('activa');
+  } else {
+    document.querySelectorAll('.tab-btn')[1].classList.add('activo');
+    document.getElementById('pag-registros').classList.add('activa');
+    renderTabla();
+  }
+}
+
+function badge() {
+  document.getElementById('badge').textContent = regs.length;
+}
+
+// ============================================================
+// FORMULARIO RECEPCIÓN
+// ============================================================
+function fmt(n) {
+  if (!n || isNaN(n)) return '$0';
+  return '$' + Number(n).toLocaleString('es-AR');
+}
+
+function calcular() {
+  const precio = parseFloat(document.getElementById('precio').value) || 0;
+  const pct = parseFloat(document.getElementById('pct').value) || 4;
+  const totalT = trabajos.reduce((s,t) => s + t.costo, 0);
+  const com = precio * pct / 100;
+  const neto = precio - com;
+  document.getElementById('r-precio').textContent = fmt(precio);
+  document.getElementById('r-comision').textContent = fmt(com);
+  document.getElementById('r-trabajos').textContent = fmt(totalT);
+  document.getElementById('r-neto').textContent = fmt(neto);
+  document.getElementById('r-lbl-com').textContent = `Comisión (${pct}%)`;
+}
+
+function getDatos() {
+  const precio = parseFloat(document.getElementById('precio').value) || 0;
+  const pct = parseFloat(document.getElementById('pct').value) || 4;
+  const com = precio * pct / 100;
+  const totalT = trabajos.reduce((s,t) => s + t.costo, 0);
+  const neto = precio - com;
+  return {
+    nombre: document.getElementById('nombre').value.trim(),
+    dni: document.getElementById('dni').value.trim(),
+    telefono: document.getElementById('telefono').value.trim().replace(/\D/g,''),
+    email: document.getElementById('email').value.trim(),
+    direccion: document.getElementById('direccion').value.trim(),
+    marca: document.getElementById('marca').value.trim(),
+    modelo: document.getElementById('modelo').value.trim(),
+    version: document.getElementById('version').value.trim(),
+    anio: document.getElementById('anio').value.trim(),
+    color: document.getElementById('color').value.trim(),
+    combustible: document.getElementById('combustible').value,
+    transmision: document.getElementById('transmision').value,
+    km: document.getElementById('km').value.trim(),
+    patente: document.getElementById('patente').value.trim().toUpperCase(),
+    nroMotor: document.getElementById('nro-motor').value.trim().toUpperCase(),
+    nroChasis: document.getElementById('nro-chasis').value.trim().toUpperCase(),
+    observaciones: document.getElementById('observaciones').value.trim(),
+    trabajos: [...trabajos],
+    precio, pct, comision: com, totalT, neto
+  };
+}
+
+function validar() {
+  for (const id of ['nombre','telefono','marca','modelo','anio','precio']) {
+    if (!document.getElementById(id).value.trim()) {
+      toast('⚠️ Completá los campos obligatorios (*)');
+      return false;
+    }
+  }
+  return true;
+}
+
+function addTrabajo() {
+  const desc = document.getElementById('nt-desc').value.trim();
+  const costo = parseFloat(document.getElementById('nt-costo').value) || 0;
+  if (!desc) { toast('Ingresá una descripción'); return; }
+  trabajos.push({desc, costo});
+  document.getElementById('nt-desc').value = '';
+  document.getElementById('nt-costo').value = '';
+  renderTrab();
+  calcular();
+}
+
+function delTrab(i) {
+  trabajos.splice(i,1);
+  renderTrab();
+  calcular();
+}
+
+function renderTrab() {
+  const c = document.getElementById('lista-trabajos');
+  if (!trabajos.length) {
+    c.innerHTML = '<p style="color:#555;font-size:13px;padding:5px 0">Sin trabajos cargados</p>';
+    return;
+  }
+  c.innerHTML = trabajos.map((t,i) => `
+    <div class="trab-row">
+      <span>${t.desc}</span>
+      <span class="tc">${fmt(t.costo)}</span>
+      <button class="btn-del-trab" onclick="delTrab(${i})">×</button>
+    </div>`).join('');
+}
+
+// ============================================================
+// RECIBO HTML
+// ============================================================
+function buildRecibo(d, nro, ts) {
+  const fecha = new Date(ts).toLocaleDateString('es-AR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const trabHTML = d.trabajos && d.trabajos.length
+    ? `<ul class="tl">${d.trabajos.map(t=>`<li><span>${t.desc}</span><strong>${fmt(t.costo)}</strong></li>`).join('')}</ul>`
+    : '<p style="color:#aaa;font-size:12px">Sin trabajos</p>';
+  return `
+    <div class="rh">
+      <div>
+        <div class="logo">T&amp;C <span>CARS</span></div>
+        <div class="sub">Recepción de Vehículo a Consignación</div>
+      </div>
+      <div>
+        <div class="rnro">${nro}</div>
+        <div style="font-size:11px;color:#777;margin-top:3px">${fecha}</div>
+        <div style="margin-top:4px"><span class="orig">ORIGINAL</span></div>
+      </div>
+    </div>
+    <div class="sec">Datos del Titular</div>
+    <table>
+      <tr><td>Nombre</td><td>${d.nombre}</td></tr>
+      ${d.dni?`<tr><td>DNI/CUIT</td><td>${d.dni}</td></tr>`:''}
+      ${d.email?`<tr><td>Email</td><td>${d.email}</td></tr>`:''}
+      ${d.direccion?`<tr><td>Dirección</td><td>${d.direccion}</td></tr>`:''}
+    </table>
+    <div class="sec">Datos del Vehículo</div>
+    <table>
+      <tr><td>Marca / Modelo</td><td>${d.marca} ${d.modelo}${d.version?' '+d.version:''}</td></tr>
+      <tr><td>Año</td><td>${d.anio}</td></tr>
+      ${d.color?`<tr><td>Color</td><td>${d.color}</td></tr>`:''}
+      ${d.patente?`<tr><td>Patente / Dominio</td><td><strong>${d.patente}</strong></td></tr>`:''}
+      ${d.km?`<tr><td>Kilometraje</td><td>${Number(d.km).toLocaleString('es-AR')} km</td></tr>`:''}
+      ${d.nroMotor?`<tr><td>N° de Motor</td><td>${d.nroMotor}</td></tr>`:''}
+      ${d.nroChasis?`<tr><td>N° de Chasis / VIN</td><td>${d.nroChasis}</td></tr>`:''}
+      ${d.combustible?`<tr><td>Combustible</td><td>${d.combustible}</td></tr>`:''}
+      ${d.transmision?`<tr><td>Transmisión</td><td>${d.transmision}</td></tr>`:''}
+      ${d.observaciones?`<tr><td>Observaciones</td><td>${d.observaciones}</td></tr>`:''}
+    </table>
+    <div class="sec">Trabajos a Realizar (gasto a cargo del titular)</div>
+    ${trabHTML}
+    <div class="sec">Condiciones de Venta</div>
+    <div class="cbox">
+      <div><div class="cl">Precio de venta</div><div class="cv">${fmt(d.precio)}</div></div>
+      <div><div class="cl">Comisión (${d.pct}%)</div><div class="cv" style="color:#b87c00">${fmt(d.comision)}</div></div>
+      <div><div class="cl">Neto titular</div><div class="cv" style="color:#2a7a4f">${fmt(d.neto)}</div></div>
+    </div>
+    <p style="font-size:10px;color:#aaa;margin-top:10px">La comisión del ${d.pct}% se abona al concretarse la venta. T&C Cars no se responsabiliza por daños fuera de lo acordado.</p>
+    <div class="firmas">
+      <div class="firma"><div style="height:54px"></div>Firma y aclaración del titular</div>
+      <div class="firma"><div style="height:54px"></div>Firma y sello de la agencia</div>
+    </div>
+    <div class="pie">T&C Cars · ${nro} · ${fecha}</div>`;
+}
+
+// ============================================================
+// GENERAR RECIBO
+// ============================================================
+async function generarRecibo() {
+  if (!validar()) return;
+  const d = getDatos();
+  const ts = Date.now();
+  const nro = 'RC-' + new Date(ts).getFullYear() + '-' + String(ts).slice(-4);
+  const html = buildRecibo(d, nro, ts);
+  document.getElementById('recibo-contenido').innerHTML = html;
+  const prev = document.getElementById('recibo-preview');
+  prev.classList.add('visible');
+  prev.scrollIntoView({behavior:'smooth', block:'start'});
+  const reg = {id: ts, nro, ts, datos: d, html, vendido: false};
+  regs.unshift(reg);
+  badge();
+  poblarAnio();
+  toast('⏳ Guardando...', false);
+  await fbGuardar(reg);
+  toast(fbOK ? '✅ Recibo guardado en la nube ☁️' : '💾 Recibo guardado localmente');
+}
+
+function imprimirRecibo() {
+  const html = document.getElementById('recibo-contenido').innerHTML;
+  if (!html) { generarRecibo().then(() => setTimeout(() => doPrint(`<div class="doc-recibo">${document.getElementById('recibo-contenido').innerHTML}</div>`), 600)); return; }
+  doPrint(`<div class="doc-recibo">${html}</div>`);
+}
+
+function limpiar() {
+  if (!confirm('¿Limpiar el formulario?')) return;
+  ['nombre','dni','telefono','email','direccion','marca','modelo','version','anio','color','km','patente','nro-motor','nro-chasis','observaciones','precio'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  document.getElementById('pct').value = '4';
+  document.getElementById('combustible').value = '';
+  document.getElementById('transmision').value = '';
+  trabajos = [];
+  renderTrab();
+  calcular();
+  document.getElementById('recibo-preview').classList.remove('visible');
+  document.getElementById('recibo-contenido').innerHTML = '';
+}
+
+function waCliente() {
+  if (!validar()) return;
+  const d = getDatos();
+  if (!d.telefono) { toast('⚠️ Ingresá un número de WhatsApp'); return; }
+  const fecha = new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+  const trabTxt = d.trabajos.length ? d.trabajos.map(t=>`  • ${t.desc}${t.costo?' – '+fmt(t.costo):''}`).join('\n') : '  Sin trabajos';
+  const msg = `🚗 *NOTA DE RECEPCIÓN — T&C CARS*\n─────────────────────────\n📅 ${fecha}\n\n👤 *TITULAR*\n${d.nombre}${d.dni?'\nDNI: '+d.dni:''}\n\n🚘 *VEHÍCULO*\n${d.marca} ${d.modelo}${d.version?' '+d.version:''}${d.patente?'\nDominio: '+d.patente:''}\nAño: ${d.anio}${d.km?'\nKm: '+Number(d.km).toLocaleString('es-AR'):''}\n\n🔧 *TRABAJOS*\n${trabTxt}\n\n💰 *CONDICIONES*\nPrecio: ${fmt(d.precio)}\nComisión (${d.pct}%): ${fmt(d.comision)}\n*Neto para Ud.: ${fmt(d.neto)}*\n─────────────────────────\n_T&C Cars — Recepción automática_`;
+  window.open(`https://wa.me/${d.telefono}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ============================================================
+// REGISTROS & STOCK
+// ============================================================
+function poblarAnio() {
+  const sel = document.getElementById('f-anio');
+  const val = sel.value;
+  const anios = [...new Set(regs.map(r => new Date(r.ts).getFullYear()))].sort((a,b)=>b-a);
+  sel.innerHTML = '<option value="">Todos los años</option>' + anios.map(a=>`<option value="${a}"${val==a?' selected':''}>${a}</option>`).join('');
+}
+
+function renderTabla() {
+  const q = (document.getElementById('buscador').value||'').toLowerCase();
+  const estado = document.getElementById('f-estado').value;
+  const mes = document.getElementById('f-mes').value;
+  const anio = document.getElementById('f-anio').value;
+
+  const filtrados = regs.filter(r => {
+    const d = r.datos;
+    const txt = `${d.nombre} ${d.marca} ${d.modelo} ${d.patente||''} ${d.dni||''}`.toLowerCase();
+    const f = new Date(r.ts);
+    if (q && !txt.includes(q)) return false;
+    if (mes && String(f.getMonth()+1).padStart(2,'0') !== mes) return false;
+    if (anio && String(f.getFullYear()) !== anio) return false;
+    if (estado === 'disponible' && r.vendido) return false;
+    if (estado === 'vendido' && !r.vendido) return false;
+    return true;
+  });
+
+  const cont = document.getElementById('tabla-cont');
+  if (!filtrados.length) {
+    cont.innerHTML = `<div class="empty"><div class="ico">📭</div><p>${regs.length===0?'Sin registros. Ingresá el primer auto desde "Nueva Recepción".':'Sin resultados para ese filtro.'}</p></div>`;
+    return;
+  }
+
+  cont.innerHTML = `<div class="tabla-wrap"><table class="tbl">
+    <thead><tr><th>N° Recibo</th><th>Fecha</th><th>Titular</th><th>Vehículo</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    ${filtrados.map(r => `
+      <tr>
+        <td><span class="nro-badge">${r.nro}</span></td>
+        <td style="font-size:12px;color:var(--blanco-suave)">${new Date(r.ts).toLocaleDateString('es-AR')}</td>
+        <td><div style="font-weight:600">${r.datos.nombre}</div><div style="font-size:11px;color:var(--blanco-suave)">${r.datos.telefono||''}</div></td>
+        <td><div style="font-weight:600">${r.datos.marca} ${r.datos.modelo} ${r.datos.anio}</div>${r.datos.patente?`<div style="font-size:11px;font-weight:700;color:var(--acento)">${r.datos.patente}</div>`:''}</td>
+        <td style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;color:var(--acento)">${fmt(r.datos.precio)}</td>
+        <td>${r.vendido?'<span class="estado-v">VENDIDO</span>':'<span class="estado-d">DISPONIBLE</span>'}</td>
+        <td><div class="acc-row">
+          <button class="btn btn-am-borde btn-sm" onclick="verRecibo('${r.id}')">Ver</button>
+          <button class="btn btn-wa btn-sm" onclick="waTitular('${r.id}')">WA</button>
+          <button class="btn btn-borde btn-sm" onclick="abrirEdit('${r.id}')">✏️</button>
+          ${!r.vendido?`<button class="btn btn-am btn-sm" onclick="iniciarVenta('${r.id}')">💰 Vender</button>`:''}
+          <button class="btn btn-rojo btn-sm" onclick="eliminarUno('${r.id}')" title="Eliminar">🗑️</button>
+        </div></td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function verRecibo(id) {
+  regActual = regs.find(r => String(r.id) === String(id));
+  if (!regActual) return;
+  document.getElementById('modal-cont').innerHTML = regActual.html;
+  document.getElementById('modal').classList.add('visible');
+}
+
+function cerrarModal() {
+  document.getElementById('modal').classList.remove('visible');
+  regActual = null;
+}
+
+function modalWA() {
+  if (!regActual) return;
+  const d = regActual.datos;
+  if (!d.telefono) { toast('Sin número en este registro'); return; }
+  const fecha = new Date(regActual.ts).toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+  const trabTxt = d.trabajos&&d.trabajos.length ? d.trabajos.map(t=>`  • ${t.desc}${t.costo?' – '+fmt(t.costo):''}`).join('\n') : '  Sin trabajos';
+  const msg = `🚗 *NOTA DE RECEPCIÓN — T&C CARS*\n─────────────────────────\n📅 ${fecha} · ${regActual.nro}\n\n👤 ${d.nombre}${d.dni?'\nDNI: '+d.dni:''}\n\n🚘 ${d.marca} ${d.modelo}${d.version?' '+d.version:''}${d.patente?'\nDominio: '+d.patente:''} · Año: ${d.anio}${d.km?'\nKm: '+Number(d.km).toLocaleString('es-AR'):''}\n\n🔧 *TRABAJOS*\n${trabTxt}\n\n💰 Precio: ${fmt(d.precio)} · Comisión: ${fmt(d.comision)} · *Neto: ${fmt(d.neto)}*\n─────────────────────────\n_T&C Cars_`;
+  window.open(`https://wa.me/${d.telefono}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function modalImprimir() {
+  if (!regActual) return;
+  doPrint(`<div class="doc-recibo">${regActual.html}</div>`);
+}
+
+async function modalEliminar() {
+  if (!regActual) return;
+  if (!confirm(`¿Eliminar el recibo ${regActual.nro}?`)) return;
+  const id = regActual.id;
+  cerrarModal();
+  regs = regs.filter(r => r.id !== id);
+  lsW();
+  badge();
+  poblarAnio();
+  renderTabla();
+  await fbEliminar(id);
+  toast('✅ Registro eliminado');
+}
+
+async function eliminarUno(id) {
+  if (!confirm('¿Eliminar este registro?')) return;
+  regs = regs.filter(r => String(r.id) !== String(id));
+  lsW();
+  badge();
+  poblarAnio();
+  renderTabla();
+  await fbEliminar(id);
+  toast('✅ Registro eliminado');
+}
+
+async function borrarTodo() {
+  if (!regs.length) { toast('No hay registros'); return; }
+  if (!confirm(`¿Borrar los ${regs.length} registros? No se puede deshacer.`)) return;
+  for (const r of regs) await fbEliminar(r.id);
+  regs = [];
+  lsW();
+  badge();
+  poblarAnio();
+  renderTabla();
+  toast('✅ Todo eliminado');
+}
+
+function waTitular(id) {
+  const reg = regs.find(r => String(r.id) === String(id));
+  if (!reg) return;
+  const d = reg.datos;
+  if (!d.telefono) { toast('Sin número en este registro'); return; }
+  const fecha = new Date(reg.ts).toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+  const trabTxt = d.trabajos&&d.trabajos.length ? d.trabajos.map(t=>`  • ${t.desc}${t.costo?' – '+fmt(t.costo):''}`).join('\n') : '  Sin trabajos';
+  const msg = `🚗 *NOTA DE RECEPCIÓN — T&C CARS*\n─────────────────────────\n📅 ${fecha} · ${reg.nro}\n\n👤 ${d.nombre}${d.dni?'\nDNI: '+d.dni:''}\n\n🚘 ${d.marca} ${d.modelo}${d.version?' '+d.version:''}${d.patente?'\nDominio: '+d.patente:''} · Año: ${d.anio}${d.km?'\nKm: '+Number(d.km).toLocaleString('es-AR'):''}\n\n🔧 *TRABAJOS*\n${trabTxt}\n\n💰 Precio: ${fmt(d.precio)} · Comisión: ${fmt(d.comision)} · *Neto: ${fmt(d.neto)}*\n─────────────────────────\n_T&C Cars_`;
+  window.open(`https://wa.me/${d.telefono}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ============================================================
+// VENTA
+// ============================================================
+function iniciarVenta(id) {
+  autoSel = regs.find(r => String(r.id) === String(id));
+  if (!autoSel) return;
+  const d = autoSel.datos;
+  document.getElementById('v-auto-titulo').textContent = `${d.marca} ${d.modelo}${d.version?' '+d.version:''}`;
+  document.getElementById('v-auto-detalle').textContent = [d.patente,d.anio,d.color,d.km?Number(d.km).toLocaleString('es-AR')+' km':null,d.combustible].filter(Boolean).join(' · ');
+  document.getElementById('v-lista').textContent = fmt(d.precio);
+  document.getElementById('v-precio').value = d.precio || '';
+  ['v-nombre','v-dni','v-dom','v-loc','v-tel','v-email','v-obs','v-hora','v-min'].forEach(i => { const e=document.getElementById(i); if(e) e.value=''; });
+  document.getElementById('v-dias').value = '30';
+  document.getElementById('v-pago').value = 'Efectivo';
+  calcularVenta();
+  document.getElementById('sec-venta').style.display = 'block';
+  document.getElementById('docs-preview').style.display = 'none';
+  setTimeout(() => document.getElementById('sec-venta').scrollIntoView({behavior:'smooth',block:'start'}), 100);
+}
+
+function calcularVenta() {
+  if (!autoSel) return;
+  const precio = parseFloat(document.getElementById('v-precio').value) || 0;
+  const pct = autoSel.datos.pct || 4;
+  const com = precio * pct / 100;
+  const neto = precio - com;
+  document.getElementById('vr-precio').textContent = fmt(precio);
+  document.getElementById('vr-comision').textContent = fmt(com) + ` (${pct}%)`;
+  document.getElementById('vr-neto').textContent = fmt(neto);
+  document.getElementById('vr-pago').textContent = document.getElementById('v-pago').value;
+}
+
+function getVentaDatos() {
+  const d = autoSel.datos;
+  const precio = parseFloat(document.getElementById('v-precio').value) || 0;
+  const pct = d.pct || 4;
+  const com = precio * pct / 100;
+  return {
+    nombre: document.getElementById('v-nombre').value.trim(),
+    dni: document.getElementById('v-dni').value.trim(),
+    domicilio: document.getElementById('v-dom').value.trim(),
+    localidad: document.getElementById('v-loc').value.trim(),
+    telefono: document.getElementById('v-tel').value.trim().replace(/\D/g,''),
+    email: document.getElementById('v-email').value.trim(),
+    precio, pct, comision: com, neto: precio - com,
+    pago: document.getElementById('v-pago').value,
+    dias: document.getElementById('v-dias').value || '30',
+    hora: document.getElementById('v-hora').value || '—',
+    minutos: document.getElementById('v-min').value || '—',
+    obs: document.getElementById('v-obs').value.trim(),
+    auto: d
+  };
+}
+
+function validarVenta() {
+  for (const id of ['v-nombre','v-dni','v-dom','v-loc','v-precio']) {
+    if (!document.getElementById(id).value.trim()) { toast('⚠️ Completá los campos obligatorios (*)'); return false; }
+  }
+  return true;
+}
+
+function buildCivil(v) {
+  const d = v.auto;
+  const anio = new Date().getFullYear();
+  return `
+    <h1>Responsabilidad Civil</h1>
+    <p>Recibí conforme del Señor/a <span class="fl lg">${d.nombre||''}</span> el automotor
+    Marca: <span class="fl">${d.marca||''}</span>
+    Modelo: <span class="fl">${d.modelo||''} ${d.version||''}</span>
+    Tipo: <span class="fl sm">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+    Motor N°: <span class="fl md">${d.nroMotor||''}</span>
+    Chasis N°: <span class="fl md">${d.nroChasis||''}</span>
+    Dominio: <span class="fl">${d.patente||''}</span>
+    Año: <span class="fl sm">${d.anio||''}</span>
+    visto, en el estado en el que se encuentra, y a mi conformidad.</p>
+    <p>Declaro tener pleno conocimiento del Régimen Jurídico del Automotor que establece mi obligación de inscribir el dominio del vehículo en el Registro Nacional de la Propiedad del Automotor dentro de los <span class="fl sm">${v.dias}</span> días de la fecha y cumplir con la mencionada norma legal. Haciéndome responsable civil y criminalmente, a partir de la fecha y hora, por cualquier accidente, daño o perjuicio que pudiera ocasionar con el vehículo, así como de las infracciones que pudiera cometer, asumiendo el compromiso de las indemnizaciones civiles por daños y perjuicios y de los delitos penales que se configuren por actos desencadenados con motivo de conducir el vehículo no inscripto a mi nombre, liberando al vendedor de toda responsabilidad.</p>
+    <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; de ${anio} a las <span class="fl sm">${v.hora}</span> horas y <span class="fl sm">${v.minutos}</span> minutos.</p>
+    <p><strong>Nombre y Apellido:</strong> <span class="fl lg">${v.nombre}</span> &nbsp;
+    <strong>Domicilio:</strong> <span class="fl md">${v.domicilio}</span> &nbsp;
+    <strong>Localidad:</strong> <span class="fl">${v.localidad}</span> &nbsp;
+    <strong>Documento:</strong> <span class="fl">${v.dni}</span> &nbsp;
+    <strong>Teléfono:</strong> <span class="fl">${v.telefono||''}</span></p>
+    ${v.obs?`<p><strong>Observaciones:</strong> ${v.obs}</p>`:'<p><strong>Observaciones:</strong> <span class="fl lg">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></p>'}
+    <div class="firmas-leg">
+      <div class="firma-leg"><div style="height:58px"></div>Firma del comprador</div>
+      <div class="firma-leg"><div style="height:58px"></div>Firma y sello de la agencia</div>
+    </div>`;
+}
+
+function buildBoleto(v) {
+  const d = v.auto;
+  const hoy = new Date();
+  const fechaL = hoy.toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+  const nroBoleto = 'BCV-' + hoy.getFullYear() + '-' + String(Date.now()).slice(-5);
+  return `
+    <h1>Boleto de Compraventa</h1>
+    <p style="text-align:right;font-size:11px;color:#777">${nroBoleto} — ${fechaL}</p>
+    <p>En la ciudad de <span class="fl md">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>, a los <span class="fl sm">${hoy.getDate()}</span> días del mes de <span class="fl md">${hoy.toLocaleDateString('es-AR',{month:'long'})}</span> del año <span class="fl sm">${hoy.getFullYear()}</span>, <strong>T&C Cars</strong> en carácter de intermediario, deja constancia de la siguiente operación de compraventa de automotor:</p>
+    <p><strong>VENDEDOR:</strong> <span class="fl lg">${d.nombre||''}</span> &nbsp; DNI/CUIT: <span class="fl">${d.dni||''}</span></p>
+    <p><strong>COMPRADOR:</strong> <span class="fl lg">${v.nombre}</span> &nbsp; DNI: <span class="fl">${v.dni}</span> &nbsp; Domicilio: <span class="fl md">${v.domicilio}</span> &nbsp; Localidad: <span class="fl">${v.localidad}</span> &nbsp; Tel: <span class="fl">${v.telefono||''}</span></p>
+    <p><strong>VEHÍCULO:</strong> Marca: <span class="fl">${d.marca||''}</span> Modelo: <span class="fl">${d.modelo||''} ${d.version||''}</span> Año: <span class="fl sm">${d.anio||''}</span> Color: <span class="fl">${d.color||''}</span> Dominio: <span class="fl">${d.patente||''}</span> Km: <span class="fl">${d.km?Number(d.km).toLocaleString('es-AR')+' km':''}</span></p>
+    <p>Motor N°: <span class="fl md">${d.nroMotor||''}</span> &nbsp; Chasis N°: <span class="fl md">${d.nroChasis||''}</span></p>
+    <p><strong>PRECIO DE VENTA:</strong> <span class="fl md">${fmt(v.precio)}</span> &nbsp; <strong>Forma de pago:</strong> <span class="fl">${v.pago}</span></p>
+    <p><strong>COMISIÓN T&C Cars (${v.pct}%):</strong> <span class="fl">${fmt(v.comision)}</span> &nbsp; <strong>Neto para el vendedor:</strong> <span class="fl">${fmt(v.neto)}</span></p>
+    <p>Las partes declaran que el precio acordado es el que surge del presente instrumento y que el vehículo fue entregado visto y en el estado en que se encuentra, sin que el comprador pueda efectuar reclamo alguno al vendedor ni a T&C Cars por vicios ocultos o fallas mecánicas posteriores a la firma del presente. El comprador se compromete a gestionar la transferencia registral dentro de los <strong>${v.dias} días</strong> hábiles a partir de la fecha, siendo de su exclusiva responsabilidad cualquier infracción, accidente o daño que ocurra durante dicho período.</p>
+    ${v.obs?`<p><strong>Observaciones:</strong> ${v.obs}</p>`:''}
+    <div class="firmas-leg">
+      <div class="firma-leg"><div style="height:58px"></div><strong>VENDEDOR</strong><br>${d.nombre||''}<br>DNI: ${d.dni||''}</div>
+      <div class="firma-leg"><div style="height:58px"></div><strong>COMPRADOR</strong><br>${v.nombre}<br>DNI: ${v.dni}</div>
+    </div>
+    <div style="margin-top:28px;border-top:1px solid #ccc;padding-top:10px;text-align:center;font-size:10px;color:#aaa">T&C Cars — Intermediario — ${fechaL} — ${nroBoleto}</div>`;
+}
+
+async function generarDocs() {
+  if (!validarVenta()) return;
+  const v = getVentaDatos();
+  document.getElementById('doc-civil').innerHTML = buildCivil(v);
+  document.getElementById('doc-boleto').innerHTML = buildBoleto(v);
+  document.getElementById('docs-preview').style.display = 'block';
+  document.getElementById('docs-preview').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('✅ Documentos generados');
+  // Marcar como vendido
+  const idx = regs.findIndex(r => r.id === autoSel.id);
+  if (idx !== -1) {
+    regs[idx].vendido = true;
+    regs[idx].ventaData = v;
+    regs[idx].ventaTs = Date.now();
+    lsW();
+    badge();
+    renderTabla();
+    fbGuardar(regs[idx]); // en segundo plano
+  }
+}
+
+function imprimirDocs() {
+  if (document.getElementById('docs-preview').style.display === 'none') { toast('Generá los documentos primero'); return; }
+  doPrint(document.getElementById('doc-civil').outerHTML + '<div style="page-break-before:always"></div>' + document.getElementById('doc-boleto').outerHTML);
+}
+
+function cancelarVenta() {
+  autoSel = null;
+  document.getElementById('sec-venta').style.display = 'none';
+  document.getElementById('docs-preview').style.display = 'none';
+}
+
+function waComprador() {
+  if (!validarVenta()) return;
+  const v = getVentaDatos();
+  if (!v.telefono) { toast('Ingresá teléfono del comprador'); return; }
+  const fecha = new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+  const msg = `🚗 *T&C CARS — COMPROBANTE DE COMPRA*\n─────────────────────────\nEstimado/a *${v.nombre}*\n\n📅 ${fecha}\n\n🚘 *VEHÍCULO ADQUIRIDO*\n${v.auto.marca} ${v.auto.modelo}${v.auto.version?' '+v.auto.version:''}${v.auto.patente?'\nDominio: '+v.auto.patente:''}\nAño: ${v.auto.anio}${v.auto.km?'\nKm: '+Number(v.auto.km).toLocaleString('es-AR'):''}\n\n💰 Precio: ${fmt(v.precio)} · Pago: ${v.pago}\n\n📋 *IMPORTANTE:* Tiene *${v.dias} días* para transferir el dominio en el Registro Nacional del Automotor.\n─────────────────────────\n_T&C Cars_`;
+  window.open(`https://wa.me/${v.telefono}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function waVendedor() {
+  if (!autoSel) { toast('Seleccioná un auto primero'); return; }
+  const d = autoSel.datos;
+  const tel = d.telefono;
+  if (!tel) { toast('El vendedor no tiene número registrado'); return; }
+  const v = getVentaDatos();
+  const fecha = new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+  const msg = `🚗 *T&C CARS — LIQUIDACIÓN DE VENTA*\n─────────────────────────\nEstimado/a *${d.nombre}*\n\n📅 ${fecha}\n\n🚘 *VEHÍCULO VENDIDO*\n${d.marca} ${d.modelo}${d.version?' '+d.version:''}${d.patente?'\nDominio: '+d.patente:''} · Año: ${d.anio}${d.km?'\nKm: '+Number(d.km).toLocaleString('es-AR'):''}\n\n💰 *LIQUIDACIÓN*\nPrecio de venta: ${fmt(v.precio)}\nComisión T&C Cars (${v.pct}%): ${fmt(v.comision)}\n*💵 Neto a cobrar: ${fmt(v.neto)}*\n\nForma de pago: ${v.pago}\n\n👤 Comprador: ${v.nombre||'—'} — DNI: ${v.dni||'—'}\n─────────────────────────\n_T&C Cars — Gracias por confiar en nosotros._`;
+  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ============================================================
+// PRINT
+// ============================================================
+function doPrint(html) {
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;font-family:'Barlow',sans-serif;}
+    @media print{@page{margin:12mm;}}
+    .doc-recibo{background:#fff;color:#111;padding:28px 38px;font-family:'Barlow',sans-serif;font-size:12.5px;line-height:1.6;}
+    .doc-recibo .rh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #111;padding-bottom:14px;margin-bottom:20px;}
+    .doc-recibo .rh .logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:26px;display:flex;align-items:center;gap:8px;}
+    .doc-recibo .rh .logo span{background:#111;color:#fff;font-size:16px;padding:2px 9px;border-radius:2px;}
+    .doc-recibo .rh .sub{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#888;margin-top:4px;}
+    .doc-recibo .rnro{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:#111;text-align:right;}
+    .doc-recibo .sec{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#aaa;border-bottom:1px solid #e0e0e0;padding-bottom:4px;margin:16px 0 8px;}
+    .doc-recibo table{width:100%;border-collapse:collapse;}
+    .doc-recibo table td{padding:4px 0;font-size:12px;}
+    .doc-recibo table td:first-child{color:#666;width:42%;}
+    .doc-recibo table td:last-child{font-weight:600;}
+    .doc-recibo ul.tl{margin:0;padding:0;list-style:none;}
+    .doc-recibo ul.tl li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #eee;font-size:12px;}
+    .cbox{background:#f9f5e8;border:1px solid #e8c84b;border-radius:3px;padding:12px 15px;margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;}
+    .cbox .cl{font-size:9px;color:#888;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+    .cbox .cv{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:900;}
+    .firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:44px;}
+    .firma{border-top:1px solid #111;padding-top:6px;font-size:10px;color:#666;text-align:center;}
+    .pie{margin-top:24px;border-top:1px solid #e0e0e0;padding-top:10px;font-size:10px;color:#aaa;text-align:center;}
+    .orig{display:inline-block;background:#111;color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:2px;letter-spacing:1px;}
+    .doc-legal{background:#fff;color:#111;padding:32px 42px;font-family:'Times New Roman',Times,serif;font-size:13px;line-height:1.95;}
+    .doc-legal h1{font-size:16px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:3px;margin-bottom:24px;text-decoration:underline;}
+    .doc-legal p{margin-bottom:12px;text-align:justify;}
+    .fl{display:inline-block;border-bottom:1.5px solid #111;font-weight:700;padding:0 3px;min-width:100px;text-align:center;}
+    .fl.sm{min-width:55px;}.fl.md{min-width:150px;}.fl.lg{min-width:210px;}
+    .firmas-leg{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:50px;}
+    .firma-leg{border-top:1px solid #111;padding-top:6px;font-size:11px;text-align:center;color:#555;}
+  </style></head><body>${html}</body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 900);
+}
+
+// ============================================================
+// EDITAR REGISTRO
+// ============================================================
+let regEditando = null;
+
+function abrirEdit(id) {
+  regEditando = regs.find(r => String(r.id) === String(id));
+  if (!regEditando) return;
+  const d = regEditando.datos;
+  // Llenar campos
+  document.getElementById('e-nombre').value    = d.nombre || '';
+  document.getElementById('e-dni').value       = d.dni || '';
+  document.getElementById('e-telefono').value  = d.telefono || '';
+  document.getElementById('e-email').value     = d.email || '';
+  document.getElementById('e-direccion').value = d.direccion || '';
+  document.getElementById('e-marca').value     = d.marca || '';
+  document.getElementById('e-modelo').value    = d.modelo || '';
+  document.getElementById('e-version').value   = d.version || '';
+  document.getElementById('e-anio').value      = d.anio || '';
+  document.getElementById('e-color').value     = d.color || '';
+  document.getElementById('e-combustible').value  = d.combustible || '';
+  document.getElementById('e-transmision').value  = d.transmision || '';
+  document.getElementById('e-km').value        = d.km || '';
+  document.getElementById('e-patente').value   = d.patente || '';
+  document.getElementById('e-motor').value     = d.nroMotor || '';
+  document.getElementById('e-chasis').value    = d.nroChasis || '';
+  document.getElementById('e-obs').value       = d.observaciones || '';
+  document.getElementById('e-precio').value    = d.precio || '';
+  document.getElementById('e-pct').value       = d.pct || 4;
+  calcularEdit();
+  document.getElementById('modal-edit').classList.add('visible');
+}
+
+function calcularEdit() {
+  const precio = parseFloat(document.getElementById('e-precio').value) || 0;
+  const pct    = parseFloat(document.getElementById('e-pct').value) || 4;
+  const totalT = regEditando && regEditando.datos.trabajos ? regEditando.datos.trabajos.reduce((s,t)=>s+t.costo,0) : 0;
+  const com    = precio * pct / 100;
+  const neto   = precio - com - totalT;
+  document.getElementById('re-precio').textContent    = fmt(precio);
+  document.getElementById('re-comision').textContent  = fmt(com);
+  document.getElementById('re-trabajos').textContent  = fmt(totalT);
+  document.getElementById('re-neto').textContent      = fmt(neto);
+  document.getElementById('re-lbl').textContent       = `Comisión (${pct}%)`;
+}
+
+function cerrarEdit() {
+  document.getElementById('modal-edit').classList.remove('visible');
+  regEditando = null;
+}
+
+async function guardarEdicion() {
+  if (!regEditando) return;
+  const precio = parseFloat(document.getElementById('e-precio').value) || 0;
+  const pct    = parseFloat(document.getElementById('e-pct').value) || 4;
+  const com    = precio * pct / 100;
+  const totalT = regEditando.datos.trabajos ? regEditando.datos.trabajos.reduce((s,t)=>s+t.costo,0) : 0;
+  const neto   = precio - com - totalT;
+
+  // Actualizar datos
+  regEditando.datos = {
+    ...regEditando.datos,
+    nombre:       document.getElementById('e-nombre').value.trim(),
+    dni:          document.getElementById('e-dni').value.trim(),
+    telefono:     document.getElementById('e-telefono').value.trim().replace(/\D/g,''),
+    email:        document.getElementById('e-email').value.trim(),
+    direccion:    document.getElementById('e-direccion').value.trim(),
+    marca:        document.getElementById('e-marca').value.trim(),
+    modelo:       document.getElementById('e-modelo').value.trim(),
+    version:      document.getElementById('e-version').value.trim(),
+    anio:         document.getElementById('e-anio').value.trim(),
+    color:        document.getElementById('e-color').value.trim(),
+    combustible:  document.getElementById('e-combustible').value,
+    transmision:  document.getElementById('e-transmision').value,
+    km:           document.getElementById('e-km').value.trim(),
+    patente:      document.getElementById('e-patente').value.trim().toUpperCase(),
+    nroMotor:     document.getElementById('e-motor').value.trim().toUpperCase(),
+    nroChasis:    document.getElementById('e-chasis').value.trim().toUpperCase(),
+    observaciones:document.getElementById('e-obs').value.trim(),
+    precio, pct, comision: com, totalT, neto
+  };
+
+  // Regenerar HTML del recibo
+  regEditando.html = buildRecibo(regEditando.datos, regEditando.nro, regEditando.ts);
+
+  // Guardar
+  lsW();
+  toast('⏳ Guardando...', false);
+  await fbGuardar(regEditando);
+  toast(fbOK ? '✅ Cambios guardados en la nube ☁️' : '💾 Cambios guardados localmente');
+  cerrarEdit();
+  renderTabla();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.getElementById('nt-desc').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('nt-costo').focus(); });
+document.getElementById('nt-costo').addEventListener('keydown', e => { if(e.key==='Enter') addTrabajo(); });
+
+renderTrab();
+calcular();
+cargar();
+</script>
+</body>
+</html>
